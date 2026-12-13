@@ -1036,13 +1036,13 @@ a.canva:focus-visible, .more:focus-visible { outline: 2px solid var(--accent); o
   const settle = () => { if (ready()) { clearTimeout(slow); if (!st.failed) setNotice(""); } render(); };
 
   (async () => {
-    for (let i = 0; i < 100 && !(window.claude && typeof window.claude.use === "function"); i++) {
+    for (let i = 0; i < 300 && !(window.claude && typeof window.claude.use === "function"); i++) {
       await new Promise(r => setTimeout(r, 100));
     }
     const c = window.claude && typeof window.claude.use === "function" ? window.claude : null;
     let db = null;
     try { db = c ? await c.use("db") : null; } catch (err) { db = null; }
-    if (!db) { clearTimeout(slow); fail("Your log isn't available in this view. Open this page while signed in to Claude."); return; }
+    if (!db) { clearTimeout(slow); fail("Your log can't load in this view. Open Pulse Media HQ on its own page at claude.ai while signed in."); return; }
     st.db = db;
     const lost = () => fail("Your log can't be loaded right now. Open the page again in a little while.");
     db.collection("logs").onSnapshot(snap => {
@@ -1592,7 +1592,7 @@ a.canva:focus-visible, .more:focus-visible { outline: 2px solid var(--accent); o
       var tries = 0;
       (function check() {
         if (window.claude && typeof window.claude.use === "function") return resolve(window.claude);
-        if (++tries > 100) return resolve(null);
+        if (++tries > 300) return resolve(null);
         setTimeout(check, 100);
       })();
     });
@@ -1608,7 +1608,7 @@ a.canva:focus-visible, .more:focus-visible { outline: 2px solid var(--accent); o
   waitForClaude()
     .then(function (c) { return c ? c.use("db") : null; })
     .then(function (db) {
-      if (!db) { fail("Your saved invoices aren't available in this view. Open this page while signed in to Claude."); return; }
+      if (!db) { fail("Your saved invoices can't load in this view. Open Pulse Media HQ on its own page at claude.ai while signed in."); return; }
       state.db = db;
       subscribe(db);
     })
