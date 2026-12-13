@@ -94,6 +94,17 @@ body {
 .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tools { position: fixed; top: 12px; right: clamp(12px, 3vw, 32px); z-index: 7; display: flex; align-items: center; gap: 8px; }
 body[data-view="home"] { background: var(--home-bg); }
+.openbar {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 8;
+  width: min(580px, calc(100% - 32px)); margin: 0; padding: 12px 12px 12px 18px; border-radius: 16px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  background: var(--ink); color: var(--surface); font-size: 14px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+}
+.openbar a {
+  display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border-radius: 999px;
+  background: var(--surface); color: var(--ink); font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+.openbar a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .page {
   max-width: 1240px;
@@ -175,6 +186,8 @@ h2 {
 </head>
 <body>
 <span class="tools"><claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share></span>
+
+<p class="openbar" id="openbar" role="status" hidden><span>Your saved data can't load in this view.</span><a id="openbar-link" href="https://claude.ai/artifact/EoeBRRotHBDVVddB7XAFtz" target="_blank" rel="noopener">Open HQ in its own tab</a></p>
 
 <header class="bar" id="appbar" hidden>
   <a class="back" href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>HQ</a>
@@ -692,9 +705,15 @@ a.canva:focus-visible, .more:focus-visible { outline: 2px solid var(--accent); o
   const views = ["home", "logbook", "invoices"];
   const WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   const MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const stuck = new Set();
+  window.hqOpenbar = (who, on) => {
+    if (on) stuck.add(who); else stuck.delete(who);
+    document.getElementById("openbar").hidden = stuck.size === 0;
+  };
   const show = () => {
     const h = location.hash.slice(1);
     const v = views.includes(h) ? h : "home";
+    document.getElementById("openbar-link").href = "https://claude.ai/artifact/EoeBRRotHBDVVddB7XAFtz" + (v === "home" ? "" : "#" + v);
     views.forEach(n => { document.getElementById("view-" + n).hidden = n !== v; });
     document.getElementById("appbar").hidden = v === "home";
     document.body.dataset.view = v;
@@ -1029,11 +1048,12 @@ a.canva:focus-visible, .more:focus-visible { outline: 2px solid var(--accent); o
   });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { if (st.date > today()) st.date = today(); render(); } });
 
-  function fail(t) { st.failed = true; setNotice(t); render(); }
+  const stuck = on => { if (window.hqOpenbar) window.hqOpenbar("logbook", on); };
+  function fail(t) { st.failed = true; setNotice(t); stuck(true); render(); }
 
   render();
-  const slow = setTimeout(() => { if (!ready() && !st.failed) setNotice("Your log can't be reached yet. Still trying."); }, 10000);
-  const settle = () => { if (ready()) { clearTimeout(slow); if (!st.failed) setNotice(""); } render(); };
+  const slow = setTimeout(() => { if (!ready() && !st.failed) { setNotice("Your log can't be reached yet. Still trying."); stuck(true); } }, 10000);
+  const settle = () => { if (ready()) { clearTimeout(slow); if (!st.failed) setNotice(""); stuck(false); } render(); };
 
   (async () => {
     for (let i = 0; i < 300 && !(window.claude && typeof window.claude.use === "function"); i++) {
@@ -1559,9 +1579,11 @@ a.canva:focus-visible, .more:focus-visible { outline: 2px solid var(--accent); o
 
   /* ---------- loading ---------- */
 
+  function stuckBar(on) { if (window.hqOpenbar) window.hqOpenbar("invoices", on); }
   function fail(text) {
     clearTimeout(slowTimer);
     state.failed = true;
+    stuckBar(true);
     if (state.got.clients && state.got.entries) setNotice("load", text);
     else { setNotice("", ""); emptyEl.hidden = false; emptyEl.textContent = text; }
   }
@@ -1569,6 +1591,7 @@ a.canva:focus-visible, .more:focus-visible { outline: 2px solid var(--accent); o
     if (state.fresh.clients && state.fresh.entries) {
       clearTimeout(slowTimer);
       if (noticeKind === "slow") setNotice("", "");
+      stuckBar(false);
     }
     render();
   }
@@ -1601,6 +1624,7 @@ a.canva:focus-visible, .more:focus-visible { outline: 2px solid var(--accent); o
   render();
   slowTimer = setTimeout(function () {
     if (state.failed) return;
+    if (!(state.fresh.clients && state.fresh.entries)) stuckBar(true);
     setNotice("slow", state.got.clients && state.got.entries
       ? "These figures may be out of date. Still checking for the latest."
       : "Your saved invoices can't be reached yet. Still trying.");
