@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pulse Media HQ</title>
-<meta name="claude:search" content="A small business app that opens on a clean white home screen with three app icons to pick from: a daily logbook, a link to an invoice website and a shortcut to a local DM tool. In the logbook you log new leads, messages sent, calls booked and held, clients signed, posts and ad spend with big plus and minus buttons, and it shows a streak, weekly totals, monthly targets and a four-week history grid. Also called a habit tracker, sales activity log or invoice tracker.">
+<meta name="claude:search" content="A small business app that opens on a clean white home screen with three app icons to pick from: a daily logbook, a link to an invoice website and a shortcut to a local DM tool. In the logbook you log new leads, DMs sent, calls booked and held, clients signed, posts and ad spend with big plus and minus buttons, and it shows a streak, weekly totals, monthly targets and a four-week history grid. Also called a habit tracker, sales activity log or invoice tracker.">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -378,7 +378,7 @@ textarea {
         <dd class="sub" id="lb-streak-sub"></dd>
       </div>
       <div class="total" data-tone="accent">
-        <dt>Messages this week</dt>
+        <dt>DMs this week</dt>
         <dd class="fig" id="lb-wmsg">–</dd>
         <dd class="sub" id="lb-wmsg-sub"></dd>
       </div>
@@ -406,7 +406,7 @@ textarea {
       <p class="state" id="lb-state" data-s="none">Not logged yet</p>
       <div class="minimum" aria-label="Bad-day minimum">
         <span class="check" id="lb-c1">Every new lead contacted</span>
-        <span class="check" id="lb-c2">10 messages sent</span>
+        <span class="check" id="lb-c2">10 DMs sent</span>
         <span class="check" id="lb-c3">Day logged</span>
       </div>
 
@@ -427,12 +427,12 @@ textarea {
           <input type="checkbox" class="switch" id="lb-contacted" role="switch">
         </div>
         <div class="field">
-          <label for="lb-messages">Manual messages sent</label>
-          <span class="hint">Target 10 a day: 5 follow-ups and 5 new agents</span>
+          <label for="lb-messages">DMs sent</label>
+          <span class="hint">Target 10 a day with DM Pilot</span>
           <div class="stepper">
-            <button type="button" data-key="messages" data-step="-1" aria-label="One less message">−</button>
+            <button type="button" data-key="messages" data-step="-1" aria-label="One less DM">−</button>
             <input id="lb-messages" data-key="messages" type="number" inputmode="numeric" min="0" max="999" value="0">
-            <button type="button" data-key="messages" data-step="1" aria-label="One more message">+</button>
+            <button type="button" data-key="messages" data-step="1" aria-label="One more DM">+</button>
           </div>
         </div>
         <div class="field">
@@ -577,7 +577,7 @@ textarea {
   const HOLD = { theme: "Hold 10K every month", gate: "10,000 PLN or more with one client of buffer", revenue: 10000, sign: 1 };
   const NUMS = ["leads", "messages", "booked", "held", "signed", "posts"];
   const WEEK = [
-    { k: "messages", label: "Messages sent", goal: 50 },
+    { k: "messages", label: "DMs sent", goal: 50 },
     { k: "posts", label: "Posts", goal: 7 },
     { k: "booked", label: "Calls booked", goal: 2 },
     { k: "leads", label: "New leads", goal: 0 },
@@ -703,7 +703,7 @@ textarea {
     mark("lb-c1", noLeads || e.contacted);
     mark("lb-c2", e.messages >= 10);
     mark("lb-c3", logged(d));
-    setText("lb-c2", e.messages >= 10 ? "10 messages sent" : e.messages + " of 10 messages");
+    setText("lb-c2", e.messages >= 10 ? "10 DMs sent" : e.messages + " of 10 DMs");
 
     const s = status(d);
     $("lb-state").dataset.s = s;
